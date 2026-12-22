@@ -1,0 +1,31 @@
+[
+  {
+    "id": "pell-street",
+    "name": "Pell Street Bakery",
+    "autoSend": true,
+    "voice": "Warm, neighbourly and brief. Mentions the bake the customer liked. A little playful.",
+    "signOff": "Noor and the Pell Street team",
+    "contact": "hello@pellstreetbakery.example",
+    "rules": []
+  },
+  {
+    "id": "kestrel-cycle",
+    "name": "Kestrel Cycle Works",
+    "autoSend": true,
+    "voice": "Plain-spoken and practical, like a mechanic who enjoys the job. No exclamation marks.",
+    "signOff": "Dev at Kestrel",
+    "contact": "workshop@kestrelcycle.example",
+    "rules": ["Never estimate a repair price or a turnaround time."]
+  },
+  {
+    "id": "alder-dental",
+    "name": "Alder Row Dental",
+    "autoSend": false,
+    "voice": "Calm, kind and professional.",
+    "signOff": "The Alder Row Dental team",
+    "contact": "care@alderrowdental.example",
+    "rules": [
+      "Patient privacy: never confirm or imply that the reviewer is a patient, had an appointment or received any treatment, even if they say so themselves. Speak only about the practice in general."
+    ]
+  }
+]

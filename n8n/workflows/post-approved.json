@@ -1,0 +1,178 @@
+{
+  "id": "reviewAgentSend1",
+  "name": "Review replies: post approved",
+  "nodes": [
+    {
+      "id": "about",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -220
+      ],
+      "parameters": {
+        "content": "## Post approved replies\nThe approval page calls this webhook when a person approves a reply. The page shows the reply as posted only after the review site accepts it.",
+        "width": 520,
+        "height": 160
+      }
+    },
+    {
+      "id": "reply-approved",
+      "name": "Reply approved",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "approved-reply",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "review-agent-approved-reply",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "reviewAgentApp01",
+          "name": "Reply desk secret"
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "appUrl",
+              "name": "appUrl",
+              "value": "http://localhost:3000",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "post-reply",
+      "name": "Post reply",
+      "position": [
+        440,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.appUrl }}/api/platform/reviews/{{ $('Reply approved').item.json.body.reviewId }}/reply",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ reply: $('Reply approved').item.json.body.reply }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "reviewAgentApp01",
+          "name": "Reply desk secret"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "tell-the-page-it-worked",
+      "name": "Tell the page it worked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "tell-the-page-it-failed",
+      "name": "Tell the page it failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        680,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error?.message?.startsWith('409') ? 'This review already has a reply on the review site. You can skip it here.' : ($json.error?.message ?? 'The review site rejected the reply') }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Reply approved": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Post reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post reply": {
+      "main": [
+        [
+          {
+            "node": "Tell the page it worked",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell the page it failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
